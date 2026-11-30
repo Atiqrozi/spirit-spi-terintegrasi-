@@ -264,7 +264,7 @@ function chooseRevision(event: Event) { uploadFile.value = (event.target as HTML
           <PanelCard v-if="latestVersion && latestVersion.status === 'NEEDS_MANUAL_REVIEW'" title="Pemeriksaan manual"><div class="flex items-start gap-2 text-[11px] leading-5 text-amber-800"><AlertTriangle class="mt-0.5 size-4 shrink-0" />Ada halaman yang memerlukan pemeriksaan manual sebelum review AI dapat dijalankan.</div></PanelCard>
         </aside>
 
-        <div class="min-w-0 space-y-4">
+        <div class="review-readable min-w-0 space-y-4">
           <div class="scrollbar-thin flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm"><button v-for="item in reviewTabs" :key="item.id" class="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-[11px] font-semibold transition" :class="tab===item.id ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'" @click="tab=item.id"><component :is="item.icon" class="size-3.5" />{{ item.label }}</button></div>
           <StatePanel v-if="reviewQuery.isPending.value && latestReviewId" state="loading" title="Memuat snapshot evaluasi" />
           <div v-else-if="!currentReview && ['evidence','ai','recommendations','prompt','history','compare'].includes(tab)" class="space-y-4"><StatePanel state="empty" title="Belum ada hasil AI review" description="Setelah versi laporan selesai diekstrak, Admin atau Pimpinan SPI dapat memulai AI review." /></div>
@@ -336,6 +336,35 @@ function chooseRevision(event: Event) { uploadFile.value = (event.target as HTML
     <AppModal :open="Boolean(verification)" title="Verifikasi bukti tindak lanjut" description="Keputusan dan catatan dicatat sebagai riwayat." @close="verification=null"><div class="space-y-4"><div class="rounded-xl bg-slate-50 p-3 text-xs text-slate-700">{{ verification?.followUp.task?.data?.title || 'Tindak lanjut' }} Â· keputusan <b>{{ verification?.decision }}</b></div><FormField label="Catatan verifikasi" for-id="verify-note" :required="verification?.decision !== 'COMPLETED'"><textarea id="verify-note" v-model="verificationNote" class="field-input min-h-20 resize-y" placeholder="Catatan untuk anggota SPI" /></FormField><div class="flex justify-end gap-2"><BaseButton variant="secondary" @click="verification=null">Batal</BaseButton><BaseButton :disabled="saving" @click="verifyFollowUp"><Check class="size-4" />Simpan verifikasi</BaseButton></div></div></AppModal>
   </div>
 </template>
+
+<style scoped>
+.review-readable :deep([class~="text-[9px]"]),
+.review-readable :deep([class~="text-[10px]"]),
+.review-readable :deep([class~="text-[11px]"]),
+.review-readable :deep([class~="text-xs"]),
+.review-readable :deep([class~="text-sm"]) {
+  font-size: 1rem !important;
+  line-height: 1.7 !important;
+}
+
+.review-readable :deep(h2),
+.review-readable :deep(h3),
+.review-readable :deep(h4) {
+  font-size: 1.25rem !important;
+  line-height: 1.5 !important;
+}
+
+.review-readable :deep(.field-input) {
+  min-height: 3rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.review-readable :deep(button),
+.review-readable :deep(a[role="button"]) {
+  font-size: 1rem;
+}
+</style>
 
 
 

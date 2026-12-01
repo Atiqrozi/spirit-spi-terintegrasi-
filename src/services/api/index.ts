@@ -1,3 +1,4 @@
+import axios from 'axios'
 import { http } from './http'
 import type { DashboardSummary, EntityRecord, FollowUpRecord, NotificationItem, NotificationPage, NotificationPreferences, PageResult, RecommendationRecord, ReviewRecord } from '@/types/api'
 
@@ -14,6 +15,45 @@ export const api = {
   documentAccess: async (fileId: string, disposition: 'inline' | 'attachment' = 'inline') => (await http.get<{ url: string; expiresAt: string; fileName: string; mimeType: string }>(`/files/${fileId}/access`, { params: { disposition } })).data,
   archiveDocument: async (id: string) => (await http.post(`/documents/${id}/archive`)).data,
   createDocument: async (data: { title: string; number?: string; category?: string; description?: string }) => (await http.post('/documents', data)).data as EntityRecord,
+  uploadReferenceBatch: async (files: File[], category: string, onProgress?: (completed: number, total: number) => void) => {
+    if (files.length < 1 || files.length > 10) throw new Error('Pilih 1 sampai 10 file.')
+    const credentials = (await http.post<{ publicKey: string; folder: string; credentials: Array<{ token: string; expire: number; signature: string }> }>('/documents/upload-auth/batch', { count: files.length })).data
+    const uploaded: Array<{ fileId: string; fileName: string; filePath: string; url: string; mimeType: string; sizeBytes: number }> = []
+    const failed: Array<{ fileName: string; error: string }> = []
+    let nextIndex = 0
+    let completed = 0
+    const uploadOne = async (index: number) => {
+      const file = files[index]
+      const auth = credentials.credentials[index]
+      const body = new FormData()
+      body.append('file', file)
+      body.append('fileName', file.name)
+      body.append('publicKey', credentials.publicKey)
+      body.append('token', auth.token)
+      body.append('expire', String(auth.expire))
+      body.append('signature', auth.signature)
+      body.append('folder', credentials.folder)
+      body.append('useUniqueFileName', 'true')
+      body.append('isPrivateFile', 'true')
+      try {
+        const response = await axios.post<{ fileId: string; name?: string; filePath: string; url: string }>('https://upload.imagekit.io/api/v1/files/upload', body)
+        uploaded[index] = { fileId: response.data.fileId, fileName: file.name, filePath: response.data.filePath, url: response.data.url, mimeType: file.type, sizeBytes: file.size }
+      } catch (error: any) {
+        const detail = error?.response?.data?.message || error?.response?.data?.help || error?.message
+        failed.push({ fileName: file.name, error: String(detail || 'Upload ke ImageKit gagal').slice(0, 240) })
+      } finally {
+        completed++
+        onProgress?.(completed, files.length)
+      }
+    }
+    const worker = async () => { while (nextIndex < files.length) { const index = nextIndex++; await uploadOne(index) } }
+    await Promise.all(Array.from({ length: Math.min(3, files.length) }, () => worker()))
+    const successfullyUploaded = uploaded.filter(Boolean)
+    const registration = successfullyUploaded.length
+      ? (await http.post<{ total: number; succeeded: number; failed: number; items: Array<Record<string, any>> }>('/documents/batch', { category, files: successfullyUploaded })).data
+      : { total: 0, succeeded: 0, failed: 0, items: [] }
+    return { ...registration, uploadFailures: failed }
+  },
   uploadDocumentVersion: async (id: string, file: File, onProgress?: (value: number) => void) => {
     const body = new FormData(); body.append('file', file)
     return (await http.post(`/documents/${id}/versions`, body, { onUploadProgress: (e) => onProgress?.(e.total ? Math.round(e.loaded * 100 / e.total) : 0) })).data as EntityRecord

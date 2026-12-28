@@ -11,11 +11,12 @@ const label = computed(() => ({
   UNDER_VERIFICATION: 'Menunggu verifikasi', OPEN: 'Terbuka', CLOSED: 'Ditutup', FOLLOW_UP: 'Tindak lanjut',
   COMPLIANT: 'Sesuai', NON_COMPLIANT: 'Tidak sesuai', PARTIALLY_COMPLIANT: 'Sebagian sesuai', NOT_ASSESSABLE: 'Belum dapat dinilai',
   PUBLISHED: 'Terbit', ARCHIVED: 'Diarsipkan', NEEDS_VERIFICATION: 'Perlu verifikasi',
+  'TO DO': 'To do', 'ON PROGRESS': 'On progress', DONE: 'Done',
 } as Record<string, string>)[normalized.value] || normalized.value.replaceAll('_', ' ').toLowerCase())
 const color = computed(() => {
-  if (['ACTIVE', 'COMPLETED', 'APPROVED', 'COMPLIANT', 'PUBLISHED', 'CLOSED'].includes(normalized.value)) return 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+  if (['ACTIVE', 'COMPLETED', 'APPROVED', 'COMPLIANT', 'PUBLISHED', 'CLOSED', 'DONE'].includes(normalized.value)) return 'bg-emerald-50 text-emerald-700 ring-emerald-200'
   if (['FAILED', 'REJECTED', 'NON_COMPLIANT', 'NEEDS_REVISION'].includes(normalized.value)) return 'bg-red-50 text-red-700 ring-red-200'
-  if (['PROCESSING', 'UNDER_REVIEW', 'IN_PROGRESS', 'AI_REVIEW_COMPLETED'].includes(normalized.value)) return 'bg-blue-50 text-blue-700 ring-blue-200'
+  if (['PROCESSING', 'UNDER_REVIEW', 'IN_PROGRESS', 'AI_REVIEW_COMPLETED', 'ON PROGRESS'].includes(normalized.value)) return 'bg-blue-50 text-blue-700 ring-blue-200'
   if (['NEEDS_MANUAL_REVIEW', 'NEEDS_VERIFICATION', 'PENDING_REVIEW', 'REVISION_REQUIRED', 'UNDER_VERIFICATION'].includes(normalized.value)) return 'bg-amber-50 text-amber-700 ring-amber-200'
   return 'bg-slate-100 text-slate-600 ring-slate-200'
 })

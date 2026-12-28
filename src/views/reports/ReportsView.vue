@@ -113,7 +113,9 @@ function create() {
         title="Belum ada laporan"
         description="Laporan yang dapat diakses akun Anda akan muncul di sini."
       />
-      <div v-else class="-mx-5 overflow-x-auto sm:mx-0">
+      <div v-else>
+        <div class="grid gap-3 md:hidden"><article v-for="row in rows" :key="row._id" class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-start gap-3"><span class="grid size-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600"><FileText class="size-4"/></span><div class="min-w-0 flex-1"><p class="text-sm font-semibold text-slate-900">{{ titleOf(row) }}</p><p class="mt-1 text-[11px] text-slate-500">Versi {{ row.version || 0 }}</p></div><StatusBadge :status="row.status"/></div><dl class="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-xs"><div><dt class="text-[10px] uppercase tracking-wide text-slate-400">Jenis / auditee</dt><dd class="mt-1 font-medium text-slate-700">{{ typeOf(row) }} · {{ unitOf(row) }}</dd></div><div><dt class="text-[10px] uppercase tracking-wide text-slate-400">Pengirim</dt><dd class="mt-1 font-medium text-slate-700">{{ row.createdBy || '-' }}</dd></div><div class="col-span-2"><dt class="text-[10px] uppercase tracking-wide text-slate-400">Diperbarui</dt><dd class="mt-1 font-medium text-slate-700">{{ formatDate(row.updatedAt || row.createdAt) }}</dd></div></dl><RouterLink :to="`/app/reports/${row._id}`" class="mt-3 block rounded-lg bg-blue-50 px-3 py-2 text-center text-xs font-semibold text-blue-700">Detail evaluasi</RouterLink></article></div>
+        <div class="hidden overflow-x-auto md:block">
         <table class="w-full min-w-[780px] text-left">
           <thead>
             <tr class="border-y border-slate-100 bg-slate-50/80 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
@@ -151,6 +153,7 @@ function create() {
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
       <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
         <p class="text-[10px] text-slate-400">Halaman {{ page }} Â· {{ query.data.value?.total || 0 }} laporan.</p>

@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoute, useRouter } from 'vue-router'
-import { Bell, ChevronDown, ClipboardCheck, FileCheck2, FileSearch, FileText, HelpCircle, LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, X } from 'lucide-vue-next'
+import { Bell, ChevronDown, ClipboardCheck, FileCheck2, FileSearch, FileText, HelpCircle, LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, X, Target, Building2 } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { api } from '@/services/api'
 import type { Role } from '@/types/api'
@@ -17,6 +17,8 @@ const navItems = [
   { label: 'OCR Dokumen', to: '/app/ocr', icon: FileSearch },
   { label: 'Manajemen Dokumen', to: '/app/documents', icon: FileText },
   { label: 'Penugasan SPI', to: '/app/tasks', icon: ClipboardCheck },
+  { label: 'KPI', to: '/app/kpi', icon: Target },
+  { label: 'Sarpras', to: '/app/sarpras', icon: Building2 },
   { label: 'Laporan & Evaluasi', to: '/app/reports', icon: ShieldCheck },
   { label: 'Memo & Tindak Lanjut', to: '/app/memos', icon: FileCheck2 },
   { label: 'Notifikasi', to: '/app/notifications', icon: Bell },
